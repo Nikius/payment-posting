@@ -1,0 +1,27 @@
+{
+  "scope": "A",
+  "provider": [
+    ["p1", 1200, "EUR"],
+    ["p2", 900, "EUR"],
+    ["p4", 1100, "EUR"],
+    ["p5", 300, "USD"],
+    ["p6", 600, "EUR"]
+  ],
+  "local": [
+    ["p1", 1200, "EUR"],
+    ["p3", 500, "USD"],
+    ["p4", 1000, "EUR"],
+    ["p5", 300, "EUR"],
+    ["p6", 600, "EUR"]
+  ],
+  "corrupt_journal": [
+    "p6"
+  ],
+  "expected": [
+    ["p2", "missing_local"],
+    ["p3", "missing_provider"],
+    ["p4", "amount_mismatch"],
+    ["p5", "currency_mismatch"],
+    ["p6", "invalid_journal"]
+  ]
+}

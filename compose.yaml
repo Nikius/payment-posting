@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: posting_test
+      MYSQL_USER: posting
+      MYSQL_PASSWORD: disposable
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "--protocol=TCP", "-h127.0.0.1", "-uposting", "-pdisposable", "posting_test", "-e", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  verify:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTING_TEST_HOST: db
+    command: ["sh", "tools/verify.sh"]

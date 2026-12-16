@@ -1,0 +1,16 @@
+deptrac:
+  paths: [./src]
+  layers:
+    - name: Domain
+      collectors:
+        - { type: classLike, value: '^PaymentPosting\\Domain\\' }
+    - name: Application
+      collectors:
+        - { type: classLike, value: '^PaymentPosting\\Application\\' }
+    - name: Adapter
+      collectors:
+        - { type: classLike, value: '^PaymentPosting\\Adapter\\' }
+  ruleset:
+    Domain: []
+    Application: [Domain]
+    Adapter: [Domain, Application]

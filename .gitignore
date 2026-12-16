@@ -1,0 +1,6 @@
+.idea/
+
+.local/
+/vendor/
+/.phpunit.cache/
+/.deptrac.cache

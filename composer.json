@@ -1,0 +1,38 @@
+{
+    "name": "nikius/payment-posting",
+    "description": "Register expected top-ups, post signed payment events and reconcile a frozen statement.",
+    "type": "library",
+    "require": {
+        "php": "^8.3",
+        "ext-json": "*",
+        "ext-pdo": "*"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "Required for the MySQL store"
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {"PaymentPosting\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"PaymentPosting\\Tests\\": "tests/"}
+    },
+    "config": {
+        "platform": {"php": "8.3.0"},
+        "sort-packages": true
+    },
+    "scripts": {
+        "test:unit": "phpunit tests/Unit",
+        "test:integration": "phpunit tests/Integration",
+        "check": [
+            "@composer validate",
+            "@test:unit",
+            "phpstan analyse --no-progress",
+            "deptrac analyse --no-progress --fail-on-uncovered"
+        ]
+    }
+}

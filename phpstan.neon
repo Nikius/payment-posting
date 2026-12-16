@@ -1,0 +1,9 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+        - examples
+        - tools
+    phpVersion: 80300
+    rememberPossiblyImpureFunctionValues: false

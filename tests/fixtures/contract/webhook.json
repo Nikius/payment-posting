@@ -1,0 +1,7 @@
+{
+  "key": "demo-A-only",
+  "now": 1767225600,
+  "timestamp": "1767225600",
+  "body": "{\"event_id\":\"evt_01\",\"payment_id\":\"pay_17\",\"type\":\"succeeded\",\"amount_minor\":1250,\"currency\":\"EUR\"}",
+  "signature": "43f9b963f24f5dad75993323eb60296322d4057b14eda94402b1101e67891ba9"
+}
