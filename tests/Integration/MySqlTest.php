@@ -120,16 +120,17 @@ final class MySqlTest extends PaymentContract
         }
     }
 
-    /** @return iterable<string,array{int,int}> */
+    /** @return iterable<string,array{int,int|bool}> */
     public static function fetchModes(): iterable
     {
         yield 'uppercase' => [PDO::ATTR_CASE, PDO::CASE_UPPER];
+        yield 'table prefixes' => [PDO::ATTR_FETCH_TABLE_NAMES, true];
         yield 'null to string' => [PDO::ATTR_ORACLE_NULLS, PDO::NULL_TO_STRING];
         yield 'empty string to null' => [PDO::ATTR_ORACLE_NULLS, PDO::NULL_EMPTY_STRING];
     }
 
     #[DataProvider('fetchModes')]
-    public function testHostFetchModesPreserveReplayAndAudit(int $attribute, int $value): void
+    public function testHostFetchModesPreserveReplayAndAudit(int $attribute, int|bool $value): void
     {
         $this->db->setAttribute($attribute, $value);
         $store = new MySqlStore($this->db);
@@ -143,7 +144,15 @@ final class MySqlTest extends PaymentContract
         self::assertSame([], $this->differences([['pay_17', 1250, 'EUR']]));
         $this->db->exec("UPDATE entries SET customer_ref = '' WHERE side = 'debit'");
         self::assertSame([['pay_17', 'invalid_journal']], $this->differences([['pay_17', 1250, 'EUR']]));
-        self::assertSame($value, $this->db->getAttribute($attribute));
+        $this->db->exec("UPDATE entries SET customer_ref = NULL, account = '' WHERE side = 'debit'");
+        self::assertSame([['pay_17', 'invalid_journal']], $this->differences([['pay_17', 1250, 'EUR']]));
+        if ($attribute === PDO::ATTR_FETCH_TABLE_NAMES) {
+            // pdo_mysql accepts this setting but cannot read it back with getAttribute().
+            $row = $this->db->select('SELECT payment_id FROM payments')->fetch(PDO::FETCH_ASSOC);
+            self::assertSame(['payments.payment_id' => 'pay_17'], $row);
+        } else {
+            self::assertSame($value, $this->db->getAttribute($attribute));
+        }
     }
 
     public function testUncommittedPostingCannotReachRelayOrSnapshot(): void

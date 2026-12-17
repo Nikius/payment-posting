@@ -143,21 +143,23 @@ final readonly class MySqlStore implements Store, Outbox, Snapshots
         $this->useCommittedReads();
         $query->execute([$scope]);
         $payments = $journals = [];
-        while ($row = $query->fetch(PDO::FETCH_ASSOC)) {
-            // Host PDO settings can change column case and convert SQL NULL to ''.
-            $row = array_change_key_case($row);
-            $id = $row['payment_id'];
-            $payments[$id] ??= new Payment(
-                $id, $row['customer_ref'], new Money((int) $row['amount_minor'], $row['currency']),
-                Status::from($row['status']),
-            );
-            if ($row['has_journal']) {
+        // PDO can change column case or prefix names with table aliases.
+        while ($row = $query->fetch(PDO::FETCH_NUM)) {
+            [
+                $id, $customer, $minor, $currency, $status,
+                $hasJournal, $hasEntry,
+                $side, $account, $recipient, $noRecipient,
+                $lineMinor, $lineCurrency,
+            ] = $row;
+            $payments[$id] ??= new Payment($id, $customer, new Money((int) $minor, $currency), Status::from($status));
+            if ($hasJournal) {
                 $journals[$id] ??= [];
             }
-            if ($row['has_entry']) {
+            if ($hasEntry) {
+                // PDO can interchange NULL and ''. Only the recipient is nullable in an entry.
                 $journals[$id][] = new Entry(
-                    $row['side'], $row['account'], $row['no_recipient'] ? null : (string) $row['recipient'],
-                    (int) $row['line_amount'], $row['line_currency'],
+                    $side, (string) $account, $noRecipient ? null : (string) $recipient,
+                    (int) $lineMinor, $lineCurrency,
                 );
             }
         }
